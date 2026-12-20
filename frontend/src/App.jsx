@@ -20,11 +20,7 @@ const EMPTY_STATS = {
   highPriority: 0,
 };
 
-const BOARD_COLUMNS = [
-  { key: "To Do", label: "To Do", dotClass: "col-dot-todo" },
-  { key: "In Progress", label: "In Progress", dotClass: "col-dot-progress" },
-  { key: "Done", label: "Done", dotClass: "col-dot-done" },
-];
+const BOARD_COLUMNS = ["To Do", "In Progress", "Done"];
 
 function App() {
   const [tasks, setTasks] = useState([]);
@@ -40,20 +36,20 @@ function App() {
   const [loadingTasks, setLoadingTasks] = useState(true);
   const [loadingStats, setLoadingStats] = useState(true);
   const [errorBanner, setErrorBanner] = useState("");
-  const [toast, setToast] = useState(null);
+  const [notice, setNotice] = useState("");
 
   const formTitleRef = useRef(null);
-  const toastTimerRef = useRef(null);
+  const noticeTimerRef = useRef(null);
 
-  const showToast = useCallback((message, type = "success") => {
-    setToast({ message, type });
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = setTimeout(() => setToast(null), 2800);
+  const showNotice = useCallback((message) => {
+    setNotice(message);
+    if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
+    noticeTimerRef.current = setTimeout(() => setNotice(""), 2400);
   }, []);
 
   useEffect(() => {
     return () => {
-      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
     };
   }, []);
 
@@ -72,7 +68,7 @@ function App() {
       const data = await getTaskStats();
       setStats(data);
     } catch (error) {
-      setErrorBanner(getErrorMessage(error, "Failed to load task statistics."));
+      setErrorBanner(getErrorMessage(error, "Failed to load task counts."));
     } finally {
       setLoadingStats(false);
     }
@@ -96,7 +92,6 @@ function App() {
     fetchStats();
   }, [fetchHealth, fetchStats]);
 
-  // Debounce search typing so we avoid firing a request on every keystroke
   useEffect(() => {
     const timer = setTimeout(() => {
       fetchTasks(filters);
@@ -111,9 +106,9 @@ function App() {
       setErrorBanner("");
       setShowModal(false);
       await Promise.all([fetchTasks(filters), fetchStats()]);
-      showToast("Task created successfully");
+      showNotice("Task added.");
     } catch (error) {
-      const message = getErrorMessage(error, "Could not create task.");
+      const message = getErrorMessage(error, "Could not add task.");
       setErrorBanner(message);
       throw new Error(message);
     }
@@ -124,10 +119,10 @@ function App() {
       await updateTask(id, updates);
       setErrorBanner("");
       await Promise.all([fetchTasks(filters), fetchStats()]);
-      showToast(
+      showNotice(
         updates.status && Object.keys(updates).length === 1
-          ? `Moved to "${updates.status}"`
-          : "Task updated"
+          ? `Status changed to ${updates.status}.`
+          : "Task updated."
       );
     } catch (error) {
       const message = getErrorMessage(error, "Could not update task.");
@@ -141,7 +136,7 @@ function App() {
       await deleteTask(id);
       setErrorBanner("");
       await Promise.all([fetchTasks(filters), fetchStats()]);
-      showToast("Task deleted", "info");
+      showNotice("Task deleted.");
     } catch (error) {
       setErrorBanner(getErrorMessage(error, "Could not delete task."));
     }
@@ -166,60 +161,42 @@ function App() {
   };
 
   return (
-    <div className="page-wrapper">
-      <header className="top-nav">
-        <div className="top-nav-inner">
-          <div className="brand">
-            <div className="brand-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M9 11l3 3L22 4" />
-                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-              </svg>
-            </div>
-            <div>
-              <h1>TaskFlow</h1>
-              <p className="brand-subtitle">Personal task tracker</p>
-            </div>
+    <div className="layout">
+      <header className="navbar">
+        <div className="navbar-inner">
+          <div className="logo-group">
+            <h1>TaskFlow</h1>
+            <span className="db-text">
+              {dbMode === "mongodb" && (
+                <>
+                  <span className="dot dot-green" /> MongoDB connected
+                </>
+              )}
+              {dbMode === "demo" && (
+                <>
+                  <span className="dot dot-amber" /> Demo mode
+                </>
+              )}
+              {dbMode === "browser" && (
+                <>
+                  <span className="dot dot-gray" /> Browser preview
+                </>
+              )}
+              {dbMode === "offline" && (
+                <>
+                  <span className="dot dot-red" /> Server offline
+                </>
+              )}
+            </span>
           </div>
 
-          <div className="nav-actions">
-            {dbMode === "mongodb" && (
-              <span className="status-chip chip-mongo" title="Connected to MongoDB">
-                <span className="chip-dot" />
-                MongoDB Live
-              </span>
-            )}
-            {dbMode === "demo" && (
-              <span
-                className="status-chip chip-demo"
-                title="Add MONGO_URI to backend/.env to persist data in MongoDB"
-              >
-                <span className="chip-dot" />
-                Demo Mode
-              </span>
-            )}
-            {dbMode === "browser" && (
-              <span
-                className="status-chip chip-demo"
-                title="Interactive static preview saved in your browser's localStorage"
-              >
-                <span className="chip-dot" />
-                Live Preview
-              </span>
-            )}
-            {dbMode === "offline" && (
-              <span className="status-chip chip-offline" title="Backend API unreachable">
-                <span className="chip-dot" />
-                API Offline
-              </span>
-            )}
-
-            <div className="view-toggle" role="tablist" aria-label="Task view mode">
+          <div className="nav-right">
+            <div className="view-switch" role="tablist" aria-label="View mode">
               <button
                 type="button"
                 role="tab"
                 aria-selected={viewMode === "list"}
-                className={`toggle-btn ${viewMode === "list" ? "active" : ""}`}
+                className={viewMode === "list" ? "active" : ""}
                 onClick={() => setViewMode("list")}
               >
                 List
@@ -228,7 +205,7 @@ function App() {
                 type="button"
                 role="tab"
                 aria-selected={viewMode === "board"}
-                className={`toggle-btn ${viewMode === "board" ? "active" : ""}`}
+                className={viewMode === "board" ? "active" : ""}
                 onClick={() => setViewMode("board")}
               >
                 Board
@@ -237,51 +214,22 @@ function App() {
 
             <button
               type="button"
-              className="btn btn-primary btn-sm"
+              className="btn btn-blue btn-sm"
               onClick={handleQuickNewTask}
             >
-              + New Task
+              + New task
             </button>
           </div>
         </div>
       </header>
 
-      <main className="app-shell">
-        <section className="hero-strip">
-          <div>
-            <h2>This week's work</h2>
-            <p>
-              Add what needs doing, give it a priority, and move it along as you go.
-            </p>
-          </div>
-          <div className="header-pill" aria-live="polite">
-            <span className="pill-dot" aria-hidden="true" />
-            <span>{stats.highPriority} High Priority</span>
-          </div>
-        </section>
-
-        {dbMode === "demo" && (
-          <div className="info-banner" role="status">
-            <span>
-              <strong>Demo Mode Active:</strong> Tasks are stored in memory so you can explore the live app right away. Add your real <code>MONGO_URI</code> to <code>backend/.env</code> to persist data in MongoDB Atlas.
-            </span>
-          </div>
-        )}
-
-        {dbMode === "browser" && (
-          <div className="info-banner" role="status">
-            <span>
-              <strong>Interactive Preview:</strong> Hosted on GitHub Pages with browser <code>localStorage</code> persistence so you can test every workflow instantly. Run the included <code>backend/</code> server locally with <code>MONGO_URI</code> for full MongoDB persistence.
-            </span>
-          </div>
-        )}
-
+      <main className="container">
         {errorBanner && (
-          <div className="error-banner" role="alert">
+          <div className="alert-error" role="alert">
             <span>{errorBanner}</span>
             <button
               type="button"
-              className="banner-close"
+              className="close-x"
               onClick={() => setErrorBanner("")}
               aria-label="Dismiss error"
             >
@@ -292,103 +240,84 @@ function App() {
 
         <StatsBar stats={stats} loading={loadingStats} />
 
-        <div className="panel filter-panel">
-          <div className="filter-search">
-            <svg className="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="8" />
-              <path d="m21 21-4.3-4.3" />
-            </svg>
-            <label htmlFor="search-tasks" className="sr-only">
-              Search tasks by title
-            </label>
-            <input
-              id="search-tasks"
-              type="search"
-              placeholder="Search tasks by title..."
-              value={filters.search}
-              onChange={(e) =>
-                setFilters((prev) => ({ ...prev, search: e.target.value }))
-              }
-            />
-          </div>
+        <div className="filter-bar">
+          <input
+            id="search-tasks"
+            type="search"
+            className="search-input"
+            aria-label="Search tasks by title"
+            placeholder="Search tasks by title..."
+            value={filters.search}
+            onChange={(e) =>
+              setFilters((prev) => ({ ...prev, search: e.target.value }))
+            }
+          />
 
-          <div className="filter-controls">
-            <select
-              aria-label="Filter by status"
-              value={filters.status}
-              onChange={(e) =>
-                setFilters((prev) => ({ ...prev, status: e.target.value }))
-              }
+          <select
+            aria-label="Filter by status"
+            value={filters.status}
+            onChange={(e) =>
+              setFilters((prev) => ({ ...prev, status: e.target.value }))
+            }
+          >
+            <option value="All">All statuses</option>
+            <option value="To Do">To Do</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Done">Done</option>
+          </select>
+
+          <select
+            aria-label="Filter by priority"
+            value={filters.priority}
+            onChange={(e) =>
+              setFilters((prev) => ({ ...prev, priority: e.target.value }))
+            }
+          >
+            <option value="All">All priorities</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+          </select>
+
+          {hasActiveFilters && (
+            <button
+              type="button"
+              className="btn btn-default btn-sm"
+              onClick={handleResetFilters}
             >
-              <option value="All">All Statuses</option>
-              <option value="To Do">To Do</option>
-              <option value="In Progress">In Progress</option>
-              <option value="Done">Done</option>
-            </select>
-
-            <select
-              aria-label="Filter by priority"
-              value={filters.priority}
-              onChange={(e) =>
-                setFilters((prev) => ({ ...prev, priority: e.target.value }))
-              }
-            >
-              <option value="All">All Priorities</option>
-              <option value="Low">Low</option>
-              <option value="Medium">Medium</option>
-              <option value="High">High</option>
-            </select>
-
-            {hasActiveFilters && (
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={handleResetFilters}
-              >
-                Clear
-              </button>
-            )}
-          </div>
+              Clear
+            </button>
+          )}
         </div>
 
         {viewMode === "list" ? (
-          <div className="workspace-grid">
-            <aside className="workspace-sidebar">
+          <div className="main-grid">
+            <aside>
               <TaskForm ref={formTitleRef} onAddTask={handleAddTask} />
             </aside>
 
-            <section className="workspace-content" aria-label="Task list">
-              <div className="task-list-header">
-                <h2>
-                  Tasks <span className="count-chip">{tasks.length}</span>
-                </h2>
-              </div>
-
+            <section aria-label="Task list">
               {loadingTasks ? (
-                <div className="state-box" aria-busy="true">
-                  <div className="spinner" aria-hidden="true" />
-                  <p>Loading tasks...</p>
-                </div>
+                <div className="empty-state">Loading tasks...</div>
               ) : tasks.length === 0 ? (
-                <div className="state-box">
-                  <h3>{hasActiveFilters ? "No matching tasks" : "No tasks yet"}</h3>
+                <div className="empty-state">
                   <p>
                     {hasActiveFilters
-                      ? "Try adjusting your search query or clearing the filters."
-                      : "Nothing here yet. Add your first task using the form on the left."}
+                      ? "No tasks match your search or filter."
+                      : "No tasks yet. Add your first task on the left."}
                   </p>
                   {hasActiveFilters && (
                     <button
                       type="button"
-                      className="btn btn-secondary btn-sm"
+                      className="btn btn-default btn-sm"
                       onClick={handleResetFilters}
                     >
-                      Reset Filters
+                      Clear filters
                     </button>
                   )}
                 </div>
               ) : (
-                <div className="task-list">
+                <div className="task-table">
                   {tasks.map((task) => (
                     <TaskCard
                       key={task._id}
@@ -402,29 +331,23 @@ function App() {
             </section>
           </div>
         ) : loadingTasks ? (
-          <div className="state-box" aria-busy="true">
-            <div className="spinner" aria-hidden="true" />
-            <p>Loading board...</p>
-          </div>
+          <div className="empty-state">Loading board...</div>
         ) : (
-          <section className="board-grid" aria-label="Kanban task board">
-            {BOARD_COLUMNS.map(({ key, label, dotClass }) => {
-              const columnTasks = tasks.filter((t) => t.status === key);
+          <section className="board" aria-label="Task board">
+            {BOARD_COLUMNS.map((status) => {
+              const items = tasks.filter((t) => t.status === status);
               return (
-                <div key={key} className="board-column">
-                  <div className="board-column-header">
-                    <div className="board-column-title">
-                      <span className={`col-dot ${dotClass}`} aria-hidden="true" />
-                      <h3>{label}</h3>
-                    </div>
-                    <span className="count-chip">{columnTasks.length}</span>
+                <div key={status} className="board-col">
+                  <div className="board-col-head">
+                    <h2>{status}</h2>
+                    <span className="col-count">{items.length}</span>
                   </div>
 
-                  <div className="board-column-body">
-                    {columnTasks.length === 0 ? (
-                      <div className="board-empty">No tasks in {label}</div>
+                  <div className="board-col-list">
+                    {items.length === 0 ? (
+                      <p className="board-empty">Empty</p>
                     ) : (
-                      columnTasks.map((task) => (
+                      items.map((task) => (
                         <TaskCard
                           key={task._id}
                           task={task}
@@ -441,28 +364,31 @@ function App() {
         )}
       </main>
 
-      <footer className="app-footer">
-        <div className="app-footer-inner">
-          <span>
-            <strong>TaskFlow</strong> — Built with React, Vite, Express &amp; MongoDB
-          </span>
-          <span>A MERN stack practice project</span>
+      <footer className="footer">
+        <div className="footer-inner">
+          <span>TaskFlow &mdash; MERN stack project (React, Express, MongoDB, Node.js)</span>
+          {dbMode === "browser" && (
+            <span>Preview data is saved in this browser&apos;s localStorage.</span>
+          )}
+          {dbMode === "demo" && (
+            <span>Running with in-memory demo data (set MONGO_URI in backend/.env).</span>
+          )}
         </div>
       </footer>
 
       {showModal && (
         <div
-          className="modal-backdrop"
+          className="modal-bg"
           role="dialog"
           aria-modal="true"
-          aria-label="Create new task"
+          aria-label="Add a task"
           onClick={(e) => {
             if (e.target === e.currentTarget) setShowModal(false);
           }}
         >
-          <div className="modal-dialog">
+          <div className="modal-box">
             <TaskForm
-              heading="Create New Task"
+              heading="Add a task"
               onAddTask={handleAddTask}
               onCancel={() => setShowModal(false)}
             />
@@ -470,9 +396,9 @@ function App() {
         </div>
       )}
 
-      {toast && (
-        <div className={`toast toast-${toast.type}`} role="status" aria-live="polite">
-          {toast.message}
+      {notice && (
+        <div className="notice" role="status" aria-live="polite">
+          {notice}
         </div>
       )}
     </div>

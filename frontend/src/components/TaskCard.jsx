@@ -3,24 +3,11 @@ import { useState } from "react";
 const STATUS_OPTIONS = ["To Do", "In Progress", "Done"];
 const PRIORITY_OPTIONS = ["Low", "Medium", "High"];
 
-const getPriorityClass = (priority) => {
-  if (priority === "High") return "badge-priority-high";
-  if (priority === "Low") return "badge-priority-low";
-  return "badge-priority-medium";
-};
-
-const getStatusClass = (status) => {
-  if (status === "Done") return "badge-status-done";
-  if (status === "In Progress") return "badge-status-progress";
-  return "badge-status-todo";
-};
-
 const formatDate = (isoString) => {
   if (!isoString) return "";
   return new Date(isoString).toLocaleDateString(undefined, {
-    month: "short",
     day: "numeric",
-    year: "numeric",
+    month: "short",
   });
 };
 
@@ -36,6 +23,8 @@ function TaskCard({ task, onUpdateTask, onDeleteTask }) {
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
+  const isDone = task.status === "Done";
+
   const handleOpenEdit = () => {
     setEditData({
       title: task.title,
@@ -48,11 +37,21 @@ function TaskCard({ task, onUpdateTask, onDeleteTask }) {
     setIsEditing(true);
   };
 
-  const handleStatusChange = async (e) => {
-    const newStatus = e.target.value;
+  const handleToggleDone = async () => {
     setBusy(true);
     try {
-      await onUpdateTask(task._id, { status: newStatus });
+      await onUpdateTask(task._id, {
+        status: isDone ? "To Do" : "Done",
+      });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleStatusChange = async (e) => {
+    setBusy(true);
+    try {
+      await onUpdateTask(task._id, { status: e.target.value });
     } finally {
       setBusy(false);
     }
@@ -62,7 +61,7 @@ function TaskCard({ task, onUpdateTask, onDeleteTask }) {
     e.preventDefault();
     const trimmedTitle = editData.title.trim();
     if (!trimmedTitle) {
-      setEditError("Task title cannot be empty.");
+      setEditError("Title cannot be empty.");
       return;
     }
 
@@ -77,7 +76,7 @@ function TaskCard({ task, onUpdateTask, onDeleteTask }) {
       });
       setIsEditing(false);
     } catch (err) {
-      setEditError(err.message || "Failed to save changes.");
+      setEditError(err.message || "Could not save changes.");
     } finally {
       setBusy(false);
     }
@@ -95,7 +94,7 @@ function TaskCard({ task, onUpdateTask, onDeleteTask }) {
 
   if (isEditing) {
     return (
-      <article className="task-card task-card-editing">
+      <article className="task-row task-row-edit">
         <form className="edit-form" onSubmit={handleSaveEdit} noValidate>
           <div className="field">
             <label htmlFor={`edit-title-${task._id}`}>Title</label>
@@ -118,7 +117,7 @@ function TaskCard({ task, onUpdateTask, onDeleteTask }) {
           </div>
 
           <div className="field">
-            <label htmlFor={`edit-desc-${task._id}`}>Description</label>
+            <label htmlFor={`edit-desc-${task._id}`}>Notes</label>
             <textarea
               id={`edit-desc-${task._id}`}
               rows="2"
@@ -130,7 +129,7 @@ function TaskCard({ task, onUpdateTask, onDeleteTask }) {
             />
           </div>
 
-          <div className="edit-row">
+          <div className="edit-pair">
             <div className="field">
               <label htmlFor={`edit-priority-${task._id}`}>Priority</label>
               <select
@@ -168,17 +167,17 @@ function TaskCard({ task, onUpdateTask, onDeleteTask }) {
             </div>
           </div>
 
-          <div className="edit-actions">
+          <div className="edit-buttons">
             <button
               type="button"
-              className="btn btn-secondary btn-sm"
+              className="btn btn-default btn-sm"
               onClick={() => setIsEditing(false)}
               disabled={busy}
             >
               Cancel
             </button>
-            <button type="submit" className="btn btn-primary btn-sm" disabled={busy}>
-              {busy ? "Saving..." : "Save Changes"}
+            <button type="submit" className="btn btn-blue btn-sm" disabled={busy}>
+              {busy ? "Saving..." : "Save"}
             </button>
           </div>
         </form>
@@ -187,92 +186,93 @@ function TaskCard({ task, onUpdateTask, onDeleteTask }) {
   }
 
   return (
-    <article
-      className={`task-card priority-${String(task.priority).toLowerCase()} ${
-        task.status === "Done" ? "task-card-done" : ""
-      }`}
-    >
-      <div className="task-card-top">
-        <div className="task-badges">
-          <span className={`badge ${getPriorityClass(task.priority)}`}>
-            {task.priority} Priority
-          </span>
-          <span className={`badge ${getStatusClass(task.status)}`}>
-            {task.status}
-          </span>
+    <article className={`task-row ${isDone ? "task-row-done" : ""}`}>
+      <input
+        type="checkbox"
+        className="task-check"
+        checked={isDone}
+        onChange={handleToggleDone}
+        disabled={busy}
+        aria-label={`Mark "${task.title}" as ${isDone ? "To Do" : "Done"}`}
+      />
+
+      <div className="task-content">
+        <div className="task-top">
+          <h3 className={`task-title ${isDone ? "done-text" : ""}`}>
+            {task.title}
+          </h3>
+          {task.createdAt && (
+            <time className="task-date" dateTime={task.createdAt}>
+              {formatDate(task.createdAt)}
+            </time>
+          )}
         </div>
-        {task.createdAt && (
-          <time className="task-date" dateTime={task.createdAt}>
-            {formatDate(task.createdAt)}
-          </time>
+
+        {task.description && (
+          <p className="task-desc">{task.description}</p>
         )}
-      </div>
 
-      <h3 className={`task-title ${task.status === "Done" ? "title-done" : ""}`}>
-        {task.title}
-      </h3>
+        <div className="task-bottom">
+          <div className="task-meta">
+            <span className={`tag tag-${String(task.priority).toLowerCase()}`}>
+              {task.priority}
+            </span>
 
-      {task.description && <p className="task-description">{task.description}</p>}
-
-      <div className="task-card-footer">
-        <div className="status-control">
-          <label htmlFor={`status-${task._id}`} className="sr-only">
-            Update status for {task.title}
-          </label>
-          <select
-            id={`status-${task._id}`}
-            className="status-select"
-            value={task.status}
-            onChange={handleStatusChange}
-            disabled={busy}
-          >
-            {STATUS_OPTIONS.map((option) => (
-              <option key={option} value={option}>
-                {option}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="task-actions">
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={handleOpenEdit}
-            disabled={busy}
-          >
-            Edit
-          </button>
-
-          {confirmDelete ? (
-            <div className="confirm-delete">
-              <button
-                type="button"
-                className="btn btn-danger btn-sm"
-                onClick={handleDelete}
-                disabled={busy}
-              >
-                {busy ? "Deleting..." : "Confirm"}
-              </button>
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={() => setConfirmDelete(false)}
-                disabled={busy}
-              >
-                Cancel
-              </button>
-            </div>
-          ) : (
-            <button
-              type="button"
-              className="btn btn-ghost-danger btn-sm"
-              onClick={() => setConfirmDelete(true)}
+            <select
+              className="inline-select"
+              aria-label={`Change status for ${task.title}`}
+              value={task.status}
+              onChange={handleStatusChange}
               disabled={busy}
             >
-              Delete
+              {STATUS_OPTIONS.map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="task-links">
+            <button
+              type="button"
+              className="text-btn"
+              onClick={handleOpenEdit}
+              disabled={busy}
+            >
+              Edit
             </button>
-          )}
+
+            {confirmDelete ? (
+              <span className="confirm-group">
+                <button
+                  type="button"
+                  className="text-btn text-danger-bold"
+                  onClick={handleDelete}
+                  disabled={busy}
+                >
+                  {busy ? "Deleting..." : "Confirm"}
+                </button>
+                <button
+                  type="button"
+                  className="text-btn"
+                  onClick={() => setConfirmDelete(false)}
+                  disabled={busy}
+                >
+                  No
+                </button>
+              </span>
+            ) : (
+              <button
+                type="button"
+                className="text-btn text-danger"
+                onClick={() => setConfirmDelete(true)}
+                disabled={busy}
+              >
+                Delete
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </article>
