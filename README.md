@@ -208,32 +208,17 @@ npm run build
 
 Tool required: [Code0 VS Code Extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0)
 
-<!-- Replace the 3–5 slots below with real tasks where YOU used Code0 in VS Code -->
+1. **Task name you actually did with Code0**
+   - **How Code0 helped:** (write what it did in 1 sentence)
+   - **What I verified:** (write what you checked/tested in 1 sentence)
+   - **Final outcome:** (write what changed or stayed in 1 sentence)
 
-1. **Task 1:** *[e.g., Designing or reviewing the Mongoose Task schema / validation rules]*
-   - **How Code0 helped:** *[Explain what suggestion or assistance Code0 gave]*
-   - **What I independently verified:** *[How you tested/checked it yourself]*
-   - **Final outcome:** *[What stayed in the codebase and what you changed]*
+2. **Task name 2**
+   - **How Code0 helped:** ...
+   - **What I verified:** ...
+   - **Final outcome:** ...
 
-2. **Task 2:** *[e.g., Debugging an Express route, CORS issue, or MongoDB connection error]*
-   - **How Code0 helped:** *[Your real experience]*
-   - **What I independently verified:** *[Your real verification]*
-   - **Final outcome:** *[Your real outcome]*
-
-3. **Task 3:** *[e.g., Building or refactoring a React component such as TaskCard or StatsBar]*
-   - **How Code0 helped:** *[Your real experience]*
-   - **What I independently verified:** *[Your real verification]*
-   - **Final outcome:** *[Your real outcome]*
-
-4. **Task 4 (Optional):** *[e.g., Testing API edge cases / search filter escaping]*
-   - **How Code0 helped:** *[Your real experience]*
-   - **What I independently verified:** *[Your real verification]*
-   - **Final outcome:** *[Your real outcome]*
-
-5. **Task 5 (Optional):** *[e.g., Improving responsive CSS or documentation]*
-   - **How Code0 helped:** *[Your real experience]*
-   - **What I independently verified:** *[Your real verification]*
-   - **Final outcome:** *[Your real outcome]*
-What Code0 helped with
-What you tested/checked yourself
-Final result
+3. **Task name 3**
+   - **How Code0 helped:** ...
+   - **What I verified:** ...
+   - **Final outcome:** ...
