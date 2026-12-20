@@ -53,7 +53,7 @@ const TaskForm = forwardRef(function TaskForm(
       <div className="panel-header-row">
         <div>
           <h2 id="create-task-heading">{heading}</h2>
-          <p className="panel-subtitle">Capture work with clear priority.</p>
+          <p className="panel-subtitle">What needs doing?</p>
         </div>
         {onCancel && (
           <button

@@ -178,7 +178,7 @@ function App() {
             </div>
             <div>
               <h1>TaskFlow</h1>
-              <p className="brand-subtitle">Smart MERN task workspace</p>
+              <p className="brand-subtitle">Personal task tracker</p>
             </div>
           </div>
 
@@ -249,9 +249,9 @@ function App() {
       <main className="app-shell">
         <section className="hero-strip">
           <div>
-            <h2>Stay on top of your sprint</h2>
+            <h2>This week's work</h2>
             <p>
-              Organize tasks by priority, track progress across stages, and keep your team aligned.
+              Add what needs doing, give it a priority, and move it along as you go.
             </p>
           </div>
           <div className="header-pill" aria-live="polite">
@@ -375,7 +375,7 @@ function App() {
                   <p>
                     {hasActiveFilters
                       ? "Try adjusting your search query or clearing the filters."
-                      : "Create your first task using the form to get started."}
+                      : "Nothing here yet. Add your first task using the form on the left."}
                   </p>
                   {hasActiveFilters && (
                     <button
@@ -446,7 +446,7 @@ function App() {
           <span>
             <strong>TaskFlow</strong> — Built with React, Vite, Express &amp; MongoDB
           </span>
-          <span>Switch seamlessly between List &amp; Board views</span>
+          <span>A MERN stack practice project</span>
         </div>
       </footer>
 

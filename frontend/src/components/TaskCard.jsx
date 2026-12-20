@@ -187,7 +187,11 @@ function TaskCard({ task, onUpdateTask, onDeleteTask }) {
   }
 
   return (
-    <article className={`task-card ${task.status === "Done" ? "task-card-done" : ""}`}>
+    <article
+      className={`task-card priority-${String(task.priority).toLowerCase()} ${
+        task.status === "Done" ? "task-card-done" : ""
+      }`}
+    >
       <div className="task-card-top">
         <div className="task-badges">
           <span className={`badge ${getPriorityClass(task.priority)}`}>

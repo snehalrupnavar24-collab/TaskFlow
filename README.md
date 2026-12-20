@@ -25,6 +25,9 @@ When managing multiple internship, coursework, or sprint tasks across notes and 
 ### Kanban Board View
 ![TaskFlow Board View](./screenshots/board-view.png)
 
+### MongoDB Atlas Data
+![MongoDB Atlas tasks collection](./screenshots/mongodb-atlas.png)
+
 ---
 
 ## Features & Functionality

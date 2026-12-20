@@ -16,8 +16,8 @@ const createDemoStore = () => {
   const tasks = [
     {
       _id: "660000000000000000000001",
-      title: "Design TaskFlow REST API endpoints",
-      description: "Implement CRUD routes, stats endpoint, query filters, and clear HTTP status codes.",
+      title: "Fix search filter clearing on empty input",
+      description: "Reset query params cleanly when the search box is cleared so all matching tasks return.",
       status: "Done",
       priority: "High",
       createdAt: new Date(now - 3 * 86400000).toISOString(),
@@ -25,8 +25,8 @@ const createDemoStore = () => {
     },
     {
       _id: "660000000000000000000002",
-      title: "Connect MongoDB Atlas cluster",
-      description: "Paste your real MONGO_URI into backend/.env to switch automatically from Demo Mode to persistent MongoDB storage.",
+      title: "Set up MongoDB Atlas connection string",
+      description: "Add the cluster URI to backend/.env and confirm tasks persist after restarting the server.",
       status: "To Do",
       priority: "High",
       createdAt: new Date(now - 2 * 86400000).toISOString(),
@@ -34,8 +34,8 @@ const createDemoStore = () => {
     },
     {
       _id: "660000000000000000000003",
-      title: "Polish List & Board task views",
-      description: "Review responsive layout across desktop and mobile, badge contrast, and inline form validation.",
+      title: "Check mobile layout below 640px",
+      description: "Make sure the filter controls, status dropdown, and edit form stack neatly on smaller screens.",
       status: "In Progress",
       priority: "Medium",
       createdAt: new Date(now - 86400000).toISOString(),
@@ -43,8 +43,8 @@ const createDemoStore = () => {
     },
     {
       _id: "660000000000000000000004",
-      title: "Add screenshots & Code0 notes to README",
-      description: "Capture final UI screenshots and fill in 3-5 examples in the AI Development Experience section.",
+      title: "Review API error messages for invalid IDs",
+      description: "Verify PUT and DELETE return 400 for malformed IDs and 404 when a task does not exist.",
       status: "To Do",
       priority: "Low",
       createdAt: new Date(now - 18000000).toISOString(),
