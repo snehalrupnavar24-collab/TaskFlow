@@ -251,8 +251,8 @@ function App() {
           <div className="hero-copy">
             <h1>Organize work, track progress, ship on time.</h1>
             <p>
-              A lightweight task workspace built on MongoDB, Express, React, and Node.js.
-              Create tasks, filter by status or priority, and switch between list and board views.
+              Organize daily work, set clear priorities, and keep every task moving
+              from to do to done in one focused workspace.
             </p>
           </div>
 
@@ -443,7 +443,7 @@ function App() {
           <div className="footer-left">
             <span className="brand-word footer-brand">TaskFlow</span>
             <span className="footer-copy">
-              Built with MongoDB, Express, React &amp; Node.js
+              Simple task management for everyday work.
             </span>
           </div>
           <span className="footer-mode">
