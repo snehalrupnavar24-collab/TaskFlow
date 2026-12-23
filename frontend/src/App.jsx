@@ -20,20 +20,8 @@ const EMPTY_STATS = {
   highPriority: 0,
 };
 
-const STATUS_NAV = [
-  { key: "All", label: "All Tasks", dot: "nav-dot-all" },
-  { key: "To Do", label: "To Do", dot: "nav-dot-todo" },
-  { key: "In Progress", label: "In Progress", dot: "nav-dot-progress" },
-  { key: "Done", label: "Done", dot: "nav-dot-done" },
-];
-
-const PRIORITY_NAV = ["All", "High", "Medium", "Low"];
-
-const BOARD_COLUMNS = [
-  { key: "To Do", label: "To Do", dot: "col-dot-todo" },
-  { key: "In Progress", label: "In Progress", dot: "col-dot-progress" },
-  { key: "Done", label: "Done", dot: "col-dot-done" },
-];
+const STATUS_PILLS = ["All", "To Do", "In Progress", "Done"];
+const BOARD_COLUMNS = ["To Do", "In Progress", "Done"];
 
 function App() {
   const [tasks, setTasks] = useState([]);
@@ -90,7 +78,7 @@ function App() {
       const data = await getTaskStats();
       setStats(data);
     } catch (error) {
-      setErrorBanner(getErrorMessage(error, "Failed to load task counts."));
+      setErrorBanner(getErrorMessage(error, "Failed to load task statistics."));
     } finally {
       setLoadingStats(false);
     }
@@ -127,9 +115,9 @@ function App() {
       setErrorBanner("");
       setShowModal(false);
       await Promise.all([fetchTasks(filters), fetchStats()]);
-      showToast("Task created");
+      showToast("Task added");
     } catch (error) {
-      const message = getErrorMessage(error, "Could not create task.");
+      const message = getErrorMessage(error, "Could not add task.");
       setErrorBanner(message);
       throw new Error(message);
     }
@@ -143,7 +131,7 @@ function App() {
       showToast(
         updates.status && Object.keys(updates).length === 1
           ? `Moved to ${updates.status}`
-          : "Task saved"
+          : "Task updated"
       );
     } catch (error) {
       const message = getErrorMessage(error, "Could not update task.");
@@ -181,363 +169,304 @@ function App() {
     setFilters({ search: "", status: "All", priority: "All" });
   };
 
-  const getStatusCount = (key) => {
-    if (key === "All") return stats.total;
-    if (key === "To Do") return stats.todo;
-    if (key === "In Progress") return stats.inProgress;
+  const getCount = (pill) => {
+    if (pill === "All") return stats.total;
+    if (pill === "To Do") return stats.todo;
+    if (pill === "In Progress") return stats.inProgress;
     return stats.done;
   };
 
-  const pageTitle =
-    viewMode === "board"
-      ? "Board View"
-      : filters.status === "All"
-        ? "All Tasks"
-        : filters.status;
-
-  const pct = stats.total > 0 ? Math.round((stats.done / stats.total) * 100) : 0;
-
   return (
-    <div className="shell">
-      <aside className="sidebar" aria-label="Workspace navigation">
-        <div className="sb-brand">
-          <div className="sb-logo" aria-hidden="true">
-            TF
-          </div>
-          <div>
-            <div className="sb-name">TaskFlow</div>
-            <div className="sb-sub">MERN Workspace</div>
-          </div>
-        </div>
-
-        <nav className="sb-section" aria-label="Views">
-          <div className="sb-label">Views</div>
-          <button
-            type="button"
-            className={`sb-item ${viewMode === "list" ? "is-active" : ""}`}
-            onClick={() => setViewMode("list")}
-          >
-            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
-              <path d="M3 4.5h12M3 9h12M3 13.5h8" />
-            </svg>
-            <span>Task List</span>
-            <span className="sb-count">{stats.total}</span>
-          </button>
-          <button
-            type="button"
-            className={`sb-item ${viewMode === "board" ? "is-active" : ""}`}
-            onClick={() => setViewMode("board")}
-          >
-            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <rect x="2.5" y="3" width="3.5" height="12" rx="1" />
-              <rect x="7.25" y="3" width="3.5" height="8" rx="1" />
-              <rect x="12" y="3" width="3.5" height="10" rx="1" />
-            </svg>
-            <span>Kanban Board</span>
-          </button>
-        </nav>
-
-        <nav className="sb-section" aria-label="Filter by status">
-          <div className="sb-label">Status</div>
-          {STATUS_NAV.map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              className={`sb-item ${filters.status === item.key ? "is-active-soft" : ""}`}
-              onClick={() => setFilters((prev) => ({ ...prev, status: item.key }))}
+    <div className="site-shell">
+      <header className="site-nav">
+        <div className="site-nav-inner">
+          <div className="nav-left">
+            <a
+              href="#top"
+              className="brand-link"
+              onClick={(e) => {
+                e.preventDefault();
+                setViewMode("list");
+                handleResetFilters();
+              }}
             >
-              <span className={`nav-dot ${item.dot}`} aria-hidden="true" />
-              <span>{item.label}</span>
-              <span className="sb-count">{getStatusCount(item.key)}</span>
-            </button>
-          ))}
-        </nav>
+              <span className="brand-square" aria-hidden="true">
+                <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3.5 9.2 7 12.7 14.5 5.2" />
+                </svg>
+              </span>
+              <span className="brand-word">TaskFlow</span>
+            </a>
 
-        <nav className="sb-section" aria-label="Filter by priority">
-          <div className="sb-label">Priority</div>
-          <div className="sb-prio-pills">
-            {PRIORITY_NAV.map((prio) => (
+            <nav className="nav-links" aria-label="Primary navigation">
               <button
-                key={prio}
                 type="button"
-                className={`sb-prio-btn ${filters.priority === prio ? "active" : ""}`}
-                onClick={() => setFilters((prev) => ({ ...prev, priority: prio }))}
+                className={viewMode === "list" ? "nav-link active" : "nav-link"}
+                onClick={() => setViewMode("list")}
               >
-                {prio}
+                Tasks
               </button>
-            ))}
-          </div>
-        </nav>
-
-        <div className="sb-bottom">
-          <div className="sb-progress-box">
-            <div className="sb-prog-row">
-              <span>Completion</span>
-              <span className="sb-prog-pct">{pct}%</span>
-            </div>
-            <div className="sb-prog-track">
-              <div className="sb-prog-fill" style={{ width: `${pct}%` }} />
-            </div>
-            <div className="sb-prog-sub">
-              {stats.done} of {stats.total} tasks closed
-            </div>
+              <button
+                type="button"
+                className={viewMode === "board" ? "nav-link active" : "nav-link"}
+                onClick={() => setViewMode("board")}
+              >
+                Board
+              </button>
+            </nav>
           </div>
 
-          <div className="sb-db-card">
-            <span
-              className={`sb-db-dot ${
-                dbMode === "mongodb"
-                  ? "db-live"
-                  : dbMode === "offline"
-                    ? "db-off"
-                    : "db-preview"
-              }`}
-              aria-hidden="true"
-            />
-            <div className="sb-db-text">
-              <span className="sb-db-title">
-                {dbMode === "mongodb" && "MongoDB Connected"}
-                {dbMode === "demo" && "Demo Mode"}
-                {dbMode === "browser" && "Browser Preview"}
-                {dbMode === "offline" && "API Offline"}
-                {dbMode === "checking" && "Connecting..."}
-              </span>
-              <span className="sb-db-sub">
-                {dbMode === "mongodb" && "Atlas cluster live"}
-                {dbMode === "demo" && "In-memory backend"}
-                {dbMode === "browser" && "Saved in localStorage"}
-                {dbMode === "offline" && "Start backend server"}
-                {dbMode === "checking" && "Checking health"}
-              </span>
-            </div>
-          </div>
-        </div>
-      </aside>
-
-      <div className="main-area">
-        <header className="topbar">
-          <div className="topbar-left">
-            <span className="breadcrumb">TaskFlow /</span>
-            <h1>{pageTitle}</h1>
-          </div>
-
-          <div className="topbar-right">
-            <div className="search-field">
-              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-                <circle cx="9" cy="9" r="5.5" />
-                <path d="m16.5 16.5-3.4-3.4" />
-              </svg>
-              <input
-                id="search-tasks"
-                type="search"
-                aria-label="Search tasks by title"
-                placeholder="Search tasks..."
-                value={filters.search}
-                onChange={(e) =>
-                  setFilters((prev) => ({ ...prev, search: e.target.value }))
-                }
+          <div className="nav-right">
+            <span className="env-status">
+              <span
+                className={`env-dot ${
+                  dbMode === "mongodb"
+                    ? "env-live"
+                    : dbMode === "offline"
+                      ? "env-off"
+                      : "env-preview"
+                }`}
+                aria-hidden="true"
               />
-            </div>
-
-            {hasActiveFilters && (
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm"
-                onClick={handleResetFilters}
-              >
-                Reset
-              </button>
-            )}
+              {dbMode === "mongodb" && "MongoDB connected"}
+              {dbMode === "demo" && "Demo mode"}
+              {dbMode === "browser" && "Browser preview"}
+              {dbMode === "offline" && "API offline"}
+              {dbMode === "checking" && "Connecting..."}
+            </span>
 
             <button
               type="button"
               className="btn btn-primary btn-sm"
               onClick={handleNewTaskClick}
             >
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                <path d="M8 3v10M3 8h10" />
-              </svg>
-              New Task
+              + New task
             </button>
           </div>
-        </header>
-
-        <div className="mobile-controls" aria-label="Quick view and filters">
-          <div className="mob-tabs">
-            <button
-              type="button"
-              className={viewMode === "list" ? "active" : ""}
-              onClick={() => setViewMode("list")}
-            >
-              List
-            </button>
-            <button
-              type="button"
-              className={viewMode === "board" ? "active" : ""}
-              onClick={() => setViewMode("board")}
-            >
-              Board
-            </button>
-          </div>
-
-          <select
-            aria-label="Filter by status"
-            value={filters.status}
-            onChange={(e) => setFilters((prev) => ({ ...prev, status: e.target.value }))}
-          >
-            <option value="All">All statuses</option>
-            <option value="To Do">To Do</option>
-            <option value="In Progress">In Progress</option>
-            <option value="Done">Done</option>
-          </select>
-
-          <select
-            aria-label="Filter by priority"
-            value={filters.priority}
-            onChange={(e) => setFilters((prev) => ({ ...prev, priority: e.target.value }))}
-          >
-            <option value="All">All priorities</option>
-            <option value="High">High</option>
-            <option value="Medium">Medium</option>
-            <option value="Low">Low</option>
-          </select>
         </div>
+      </header>
 
-        <main className="canvas">
-          {errorBanner && (
-            <div className="error-alert" role="alert">
-              <span>{errorBanner}</span>
+      <main id="top" className="page-container">
+        <section className="hero-block">
+          <div className="hero-copy">
+            <h1>Organize work, track progress, ship on time.</h1>
+            <p>
+              A lightweight task workspace built on MongoDB, Express, React, and Node.js.
+              Create tasks, filter by status or priority, and switch between list and board views.
+            </p>
+          </div>
+
+          <div className="hero-search">
+            <svg className="search-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+              <circle cx="9" cy="9" r="5.5" />
+              <path d="m16.5 16.5-3.4-3.4" />
+            </svg>
+            <input
+              id="search-tasks"
+              type="search"
+              aria-label="Search tasks by title"
+              placeholder="Search tasks by title..."
+              value={filters.search}
+              onChange={(e) =>
+                setFilters((prev) => ({ ...prev, search: e.target.value }))
+              }
+            />
+          </div>
+        </section>
+
+        {errorBanner && (
+          <div className="error-banner" role="alert">
+            <span>{errorBanner}</span>
+            <button
+              type="button"
+              className="modal-x"
+              onClick={() => setErrorBanner("")}
+              aria-label="Dismiss error"
+            >
+              &times;
+            </button>
+          </div>
+        )}
+
+        <StatsBar stats={stats} loading={loadingStats} />
+
+        <div className="filter-strip">
+          <div className="pill-row" role="tablist" aria-label="Filter by status">
+            {STATUS_PILLS.map((pill) => (
+              <button
+                key={pill}
+                type="button"
+                role="tab"
+                aria-selected={filters.status === pill}
+                className={`filter-pill ${filters.status === pill ? "active" : ""}`}
+                onClick={() => setFilters((prev) => ({ ...prev, status: pill }))}
+              >
+                {pill}
+                <span className="pill-count">{getCount(pill)}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="filter-right">
+            <select
+              className="prio-filter"
+              aria-label="Filter by priority"
+              value={filters.priority}
+              onChange={(e) =>
+                setFilters((prev) => ({ ...prev, priority: e.target.value }))
+              }
+            >
+              <option value="All">All priorities</option>
+              <option value="High">High priority</option>
+              <option value="Medium">Medium priority</option>
+              <option value="Low">Low priority</option>
+            </select>
+
+            <div className="view-toggle" role="group" aria-label="Layout toggle">
               <button
                 type="button"
-                className="icon-close"
-                onClick={() => setErrorBanner("")}
-                aria-label="Dismiss error"
+                className={viewMode === "list" ? "active" : ""}
+                onClick={() => setViewMode("list")}
               >
-                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
-                  <path d="M5 5l10 10M15 5L5 15" />
-                </svg>
+                Grid
+              </button>
+              <button
+                type="button"
+                className={viewMode === "board" ? "active" : ""}
+                onClick={() => setViewMode("board")}
+              >
+                Board
               </button>
             </div>
-          )}
 
-          <StatsBar stats={stats} loading={loadingStats} />
+            {hasActiveFilters && (
+              <button
+                type="button"
+                className="clear-link"
+                onClick={handleResetFilters}
+              >
+                Clear filters
+              </button>
+            )}
+          </div>
+        </div>
 
-          {viewMode === "list" ? (
-            <div className="list-workspace">
-              <section className="list-column" aria-label="Tasks">
-                <div className="col-header">
-                  <h2>
-                    Tasks <span className="count-pill">{tasks.length}</span>
-                  </h2>
+        {viewMode === "list" ? (
+          <div className="workspace-split">
+            <aside className="form-rail">
+              <TaskForm ref={formTitleRef} onAddTask={handleAddTask} />
+            </aside>
+
+            <section className="cards-area" aria-label="Tasks">
+              <div className="cards-area-head">
+                <h2>
+                  {filters.status === "All" ? "All tasks" : filters.status}
+                  <span className="head-count">{tasks.length}</span>
+                </h2>
+              </div>
+
+              {loadingTasks ? (
+                <div className="state-box" aria-busy="true">
+                  <div className="spinner" aria-hidden="true" />
+                  <p>Loading tasks...</p>
+                </div>
+              ) : tasks.length === 0 ? (
+                <div className="state-box">
+                  <h3>{hasActiveFilters ? "No matching tasks" : "No tasks yet"}</h3>
+                  <p>
+                    {hasActiveFilters
+                      ? "Try a different search term or reset your filters."
+                      : "Use the New task form to add your first item."}
+                  </p>
                   {hasActiveFilters && (
-                    <span className="filter-active-note">Filtered view</span>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={handleResetFilters}
+                    >
+                      Reset filters
+                    </button>
                   )}
                 </div>
-
-                {loadingTasks ? (
-                  <div className="state-panel" aria-busy="true">
-                    <div className="spinner" aria-hidden="true" />
-                    <p>Loading workspace...</p>
+              ) : (
+                <div className="cards-grid">
+                  {tasks.map((task) => (
+                    <TaskCard
+                      key={task._id}
+                      task={task}
+                      onUpdateTask={handleUpdateTask}
+                      onDeleteTask={handleDeleteTask}
+                    />
+                  ))}
+                </div>
+              )}
+            </section>
+          </div>
+        ) : loadingTasks ? (
+          <div className="state-box" aria-busy="true">
+            <div className="spinner" aria-hidden="true" />
+            <p>Loading board...</p>
+          </div>
+        ) : (
+          <section className="board-grid" aria-label="Kanban board">
+            {BOARD_COLUMNS.map((status) => {
+              const items = tasks.filter((t) => t.status === status);
+              return (
+                <div key={status} className="board-col">
+                  <div className="board-col-head">
+                    <h2>{status}</h2>
+                    <span className="head-count">{items.length}</span>
                   </div>
-                ) : tasks.length === 0 ? (
-                  <div className="state-panel">
-                    <h3>{hasActiveFilters ? "No tasks match your filters" : "No tasks yet"}</h3>
-                    <p>
-                      {hasActiveFilters
-                        ? "Try adjusting your search or resetting the active filters."
-                        : "Use the Create Task panel on the right to add your first item."}
-                    </p>
-                    {hasActiveFilters && (
-                      <button
-                        type="button"
-                        className="btn btn-ghost btn-sm"
-                        onClick={handleResetFilters}
-                      >
-                        Clear filters
-                      </button>
+                  <div className="board-col-list">
+                    {items.length === 0 ? (
+                      <div className="board-empty">No tasks in {status}</div>
+                    ) : (
+                      items.map((task) => (
+                        <TaskCard
+                          key={task._id}
+                          task={task}
+                          onUpdateTask={handleUpdateTask}
+                          onDeleteTask={handleDeleteTask}
+                        />
+                      ))
                     )}
                   </div>
-                ) : (
-                  <div className="issue-list">
-                    {tasks.map((task) => (
-                      <TaskCard
-                        key={task._id}
-                        task={task}
-                        onUpdateTask={handleUpdateTask}
-                        onDeleteTask={handleDeleteTask}
-                      />
-                    ))}
-                  </div>
-                )}
-              </section>
+                </div>
+              );
+            })}
+          </section>
+        )}
+      </main>
 
-              <aside className="composer-column">
-                <TaskForm ref={formTitleRef} onAddTask={handleAddTask} />
-              </aside>
-            </div>
-          ) : loadingTasks ? (
-            <div className="state-panel" aria-busy="true">
-              <div className="spinner" aria-hidden="true" />
-              <p>Loading board...</p>
-            </div>
-          ) : (
-            <section className="kanban-board" aria-label="Kanban board">
-              {BOARD_COLUMNS.map((col) => {
-                const items = tasks.filter((t) => t.status === col.key);
-                return (
-                  <div key={col.key} className="kanban-col">
-                    <div className="kanban-col-head">
-                      <div className="kanban-col-title">
-                        <span className={`col-dot ${col.dot}`} aria-hidden="true" />
-                        <h2>{col.label}</h2>
-                        <span className="count-pill">{items.length}</span>
-                      </div>
-                      <button
-                        type="button"
-                        className="col-add-btn"
-                        onClick={() => setShowModal(true)}
-                        title="Add new task"
-                        aria-label={`Add task to ${col.label}`}
-                      >
-                        +
-                      </button>
-                    </div>
-
-                    <div className="kanban-col-body">
-                      {items.length === 0 ? (
-                        <div className="kanban-empty">No tasks in {col.label}</div>
-                      ) : (
-                        items.map((task) => (
-                          <TaskCard
-                            key={task._id}
-                            task={task}
-                            onUpdateTask={handleUpdateTask}
-                            onDeleteTask={handleDeleteTask}
-                          />
-                        ))
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </section>
-          )}
-        </main>
-      </div>
+      <footer className="site-footer">
+        <div className="site-footer-inner">
+          <div className="footer-left">
+            <span className="brand-word footer-brand">TaskFlow</span>
+            <span className="footer-copy">
+              Built with MongoDB, Express, React &amp; Node.js
+            </span>
+          </div>
+          <span className="footer-mode">
+            {dbMode === "browser" && "Preview saved locally in this browser"}
+            {dbMode === "demo" && "Demo API (in-memory) · set MONGO_URI in backend/.env"}
+            {dbMode === "mongodb" && "Connected to MongoDB Atlas"}
+          </span>
+        </div>
+      </footer>
 
       {showModal && (
         <div
-          className="modal-backdrop"
+          className="modal-overlay"
           role="dialog"
           aria-modal="true"
-          aria-label="Create task"
+          aria-label="New task"
           onClick={(e) => {
             if (e.target === e.currentTarget) setShowModal(false);
           }}
         >
-          <div className="modal-shell">
+          <div className="modal-dialog">
             <TaskForm
-              heading="Create Task"
+              heading="New task"
               onAddTask={handleAddTask}
               onCancel={() => setShowModal(false)}
             />
@@ -547,9 +476,6 @@ function App() {
 
       {toast && (
         <div className="toast" role="status" aria-live="polite">
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M3.5 8.2 6.5 11.2 12.5 4.8" />
-          </svg>
           {toast}
         </div>
       )}

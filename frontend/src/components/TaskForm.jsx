@@ -9,7 +9,7 @@ const INITIAL_FORM = {
 const PRIORITIES = ["Low", "Medium", "High"];
 
 const TaskForm = forwardRef(function TaskForm(
-  { onAddTask, heading = "Create Task", onCancel },
+  { onAddTask, heading = "New task", onCancel },
   titleInputRef
 ) {
   const [formData, setFormData] = useState(INITIAL_FORM);
@@ -51,77 +51,68 @@ const TaskForm = forwardRef(function TaskForm(
   };
 
   return (
-    <section className="composer-card" aria-labelledby="task-form-heading">
-      <div className="composer-head">
-        <div className="composer-title-wrap">
-          <span className="composer-icon" aria-hidden="true">
-            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <path d="M9 3.5v11M3.5 9h11" />
-            </svg>
-          </span>
-          <div>
-            <h2 id="task-form-heading">{heading}</h2>
-            <p className="composer-sub">Add a task straight to your queue</p>
-          </div>
+    <section className="form-card" aria-labelledby="task-form-heading">
+      <div className="form-card-head">
+        <div>
+          <h2 id="task-form-heading">{heading}</h2>
+          <p className="form-card-sub">Add a task with title, notes, and priority.</p>
         </div>
         {onCancel && (
           <button
             type="button"
-            className="icon-close"
+            className="modal-x"
             onClick={onCancel}
-            aria-label="Close modal"
+            aria-label="Close form"
           >
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
-              <path d="M5 5l10 10M15 5L5 15" />
-            </svg>
+            &times;
           </button>
         )}
       </div>
 
-      <form className="composer-form" onSubmit={handleSubmit} noValidate>
-        <div className="form-group">
+      <form className="task-form" onSubmit={handleSubmit} noValidate>
+        <div className="field">
           <label htmlFor="task-title">
-            Task title <span className="req">*</span>
+            Title <span className="req">*</span>
           </label>
           <input
             ref={titleInputRef}
             id="task-title"
             name="title"
             type="text"
-            placeholder="e.g. Deploy backend to Render"
+            placeholder="e.g. Test MongoDB persistence"
             value={formData.title}
             onChange={handleChange}
-            className={error ? "input-invalid" : ""}
+            className={error ? "is-invalid" : ""}
             aria-invalid={Boolean(error)}
             aria-describedby={error ? "title-error" : undefined}
             maxLength={120}
             disabled={submitting}
           />
           {error && (
-            <p id="title-error" className="field-err" role="alert">
+            <p id="title-error" className="field-error" role="alert">
               {error}
             </p>
           )}
         </div>
 
-        <div className="form-group">
+        <div className="field">
           <label htmlFor="task-description">
-            Description <span className="opt">optional</span>
+            Description <span className="opt">(optional)</span>
           </label>
           <textarea
             id="task-description"
             name="description"
             rows="3"
-            placeholder="Context, acceptance notes, or links..."
+            placeholder="Details, checklist, or next step..."
             value={formData.description}
             onChange={handleChange}
             disabled={submitting}
           />
         </div>
 
-        <div className="form-group">
-          <span className="group-label">Priority</span>
-          <div className="prio-segmented" role="radiogroup" aria-label="Task priority">
+        <div className="field">
+          <span className="field-label">Priority</span>
+          <div className="prio-group" role="radiogroup" aria-label="Task priority">
             {PRIORITIES.map((level) => {
               const active = formData.priority === level;
               return (
@@ -130,13 +121,12 @@ const TaskForm = forwardRef(function TaskForm(
                   type="button"
                   role="radio"
                   aria-checked={active}
-                  className={`prio-seg prio-seg-${level.toLowerCase()} ${
-                    active ? "active" : ""
+                  className={`prio-btn prio-btn-${level.toLowerCase()} ${
+                    active ? "is-selected" : ""
                   }`}
                   onClick={() => setFormData((prev) => ({ ...prev, priority: level }))}
                   disabled={submitting}
                 >
-                  <span className="prio-seg-dot" aria-hidden="true" />
                   {level}
                 </button>
               );
@@ -144,11 +134,11 @@ const TaskForm = forwardRef(function TaskForm(
           </div>
         </div>
 
-        <div className="composer-actions">
+        <div className="form-actions">
           {onCancel && (
             <button
               type="button"
-              className="btn btn-ghost"
+              className="btn btn-secondary"
               onClick={onCancel}
               disabled={submitting}
             >
@@ -157,10 +147,10 @@ const TaskForm = forwardRef(function TaskForm(
           )}
           <button
             type="submit"
-            className={`btn btn-primary ${onCancel ? "btn-flex" : "btn-block"}`}
+            className={`btn btn-primary ${onCancel ? "btn-grow" : "btn-full"}`}
             disabled={submitting}
           >
-            {submitting ? "Creating..." : "Create Task"}
+            {submitting ? "Adding..." : "Add task"}
           </button>
         </div>
       </form>
