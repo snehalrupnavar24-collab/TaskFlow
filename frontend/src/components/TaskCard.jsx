@@ -199,7 +199,7 @@ function TaskCard({ task, onUpdateTask, onDeleteTask }) {
   }
 
   return (
-    <article className={`issue-card ${isDone ? "is-done" : ""}`}>
+    <article className={`issue-card edge-${prioSlug} ${isDone ? "is-done" : ""}`}>
       <div className="issue-row-main">
         <button
           type="button"
@@ -211,7 +211,7 @@ function TaskCard({ task, onUpdateTask, onDeleteTask }) {
           title={isDone ? "Reopen task" : "Complete task"}
         >
           {isDone && (
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M3.5 8.2 6.5 11.2 12.5 4.8" />
             </svg>
           )}
@@ -277,7 +277,7 @@ function TaskCard({ task, onUpdateTask, onDeleteTask }) {
                     onClick={handleDelete}
                     disabled={busy}
                   >
-                    {busy ? "..." : "Delete"}
+                    {busy ? "..." : "Confirm"}
                   </button>
                   <button
                     type="button"
