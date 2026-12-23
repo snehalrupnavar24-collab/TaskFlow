@@ -32,22 +32,22 @@ When managing multiple internship, coursework, or sprint tasks across notes and 
 
 ## Features & Functionality
 
-- **Live Statistics & Progress:** Summary cards for **Total Tasks**, **To Do**, **In Progress**, and **Done**, a **High Priority** badge in the header, and an **Overall Progress** completion bar powered by `GET /api/tasks/stats`.
+- **Live Statistics & Progress:** A clean summary strip showing **Total tasks**, **To Do**, **In Progress**, and **Done** counts, a **High priority** indicator, and an overall completion bar powered by `GET /api/tasks/stats`.
 - **Full CRUD Operations:**
   - Create tasks with a required title, optional description, and priority (`Low`, `Medium`, `High`).
-  - Switch task status quickly (`To Do`, `In Progress`, `Done`) from any card dropdown.
+  - Toggle completion with a checkbox or switch status quickly (`To Do`, `In Progress`, `Done`) from any card dropdown.
   - Edit tasks inline (title, description, priority, status) with validation.
   - Delete tasks with a two-step inline confirmation (`Delete` → `Confirm` / `Cancel`).
-- **List & Kanban Board Views:** Toggle seamlessly between a two-column List layout and a 3-column Board (`To Do`, `In Progress`, `Done`).
-- **Search & Multi-Facet Filtering:** Debounced, case-insensitive title search paired with Status and Priority dropdown filters.
+- **Grid & Kanban Board Views:** Toggle smoothly between a responsive 2-column card Grid layout and a 3-column Board (`To Do`, `In Progress`, `Done`).
+- **Search & Multi-Facet Filtering:** Debounced, case-insensitive title search paired with Status filter pills and a Priority dropdown.
 - **Validation, Error Handling & Feedback:**
   - Inline client-side validation messages on create and edit forms.
   - Server-side validation returning explicit HTTP status codes (`200`, `201`, `400`, `404`, `500`), invalid `ObjectId` checks, malformed JSON handling, and a global error middleware.
-  - Loading states, empty states, toast notifications, and dismissible API error banners.
-- **Transparent Storage Mode Indicator:**
-  - **MongoDB Live** — connected to MongoDB via Mongoose (`backend/.env` configured).
-  - **Demo Mode** — local backend in-memory fallback when `MONGO_URI` is not yet configured.
-  - **Live Preview** — GitHub Pages static preview persisted in browser `localStorage`.
+  - Loading states, empty states, toast notifications, `Escape` key modal closing, and dismissible API error banners.
+- **Automatic Storage Mode:**
+  - **Connected (`All changes synced`)** — persisted in MongoDB via Mongoose when `MONGO_URI` is set in `backend/.env`.
+  - **Demo mode** — local backend in-memory fallback when `MONGO_URI` is not yet configured.
+  - **Browser preview (`Saved in browser`)** — GitHub Pages static preview persisted in `localStorage`.
 
 ---
 
@@ -92,12 +92,12 @@ TaskFlow/
 ├── frontend/
 │   ├── src/
 │   │   ├── components/
-│   │   │   ├── StatsBar.jsx   # 4 summary cards + completion progress bar
-│   │   │   ├── TaskCard.jsx   # Task card (badges, quick status, inline edit, delete)
-│   │   │   └── TaskForm.jsx   # Create-task form (inline validation, priority pills)
+│   │   │   ├── StatsBar.jsx   # Summary stats strip + completion progress bar
+│   │   │   ├── TaskCard.jsx   # Task card (checkbox, tags, status dropdown, inline edit, delete)
+│   │   │   └── TaskForm.jsx   # Create-task form (inline validation, priority selector)
 │   │   ├── services/
 │   │   │   └── api.js         # Axios API client + static GitHub Pages preview fallback
-│   │   ├── App.jsx            # State management, filters, List/Board views, modal, toasts
+│   │   ├── App.jsx            # State management, filters, Grid/Board views, modal, toasts
 │   │   ├── index.css          # Theme variables, layout, responsive styles
 │   │   └── main.jsx           # React entry point
 │   ├── .env.example           # Optional VITE_API_URL template
@@ -105,8 +105,9 @@ TaskFlow/
 │   ├── package.json           # Frontend dependencies & scripts
 │   └── vite.config.js         # Vite config (relative base for GitHub Pages)
 ├── screenshots/
-│   ├── list-view.png          # List view & dashboard screenshot
-│   └── board-view.png         # Kanban board view screenshot
+│   ├── list-view.png          # Grid view & stats strip screenshot
+│   ├── board-view.png         # Kanban board view screenshot
+│   └── mongodb-atlas.png      # MongoDB Atlas taskflow.tasks collection screenshot
 ├── .gitignore
 └── README.md
 ```
@@ -188,10 +189,11 @@ npm run build
 
 - **Backend syntax & module loading:** Verified `server.js`, `config/db.js`, `models/Task.js`, and `routes/tasks.js` load cleanly with zero syntax or module-resolution errors.
 - **Misplaced backend dependencies (fixed):** Moved `package.json`, `package-lock.json`, and `node_modules/` from the repo root into `backend/` so `npm run dev` runs cleanly from inside `backend/`.
-- **Search icon overlap (fixed):** Updated `.filter-search input[type="search"]` left padding in `frontend/src/index.css` so the magnifying glass icon sits cleanly to the left of the placeholder text.
-- **End-to-end browser verification:** Tested task creation (form validation, live stat updates, toast notification), status transitions (`To Do` → `Done`, progress bar `25%` → `50%`), **List ↔ Board** switching, and confirmed zero console errors.
-- **Static build verification:** Confirmed `vite build` succeeds with `base: "./"` for GitHub Pages deployment.
-- **API & MongoDB validation *(verify locally before final submission)*:** Test `POST`, `GET` (with filters/search), `PUT`, `DELETE`, invalid `ObjectId` (`400`), missing task (`404`), and persistence across restarts with your real MongoDB Atlas URI.
+- **DNS resolution & formatting in `db.js` (fixed):** Added explicit DNS servers (`8.8.8.8`, `1.1.1.1`) for reliable MongoDB Atlas SRV lookup and cleaned up the import formatting in `backend/config/db.js`.
+- **Search icon overlap (fixed):** Adjusted search input left padding so the magnifying glass icon sits cleanly to the left of the placeholder text.
+- **MongoDB Atlas & API verification:** Verified `GET /api/health` returns `{"status":"ok","database":"mongodb"}`, `GET /api/tasks/stats` returns live counts from Atlas, invalid status filters return `400`, and unknown routes return `404` (see `screenshots/mongodb-atlas.png`).
+- **End-to-end browser verification:** Tested task creation (form validation, live stat updates, toast notification), status transitions (`To Do` → `Done`), **Grid ↔ Board** switching, and confirmed zero console errors.
+- **Static build & deployment verification:** Confirmed `vite build` succeeds with `base: "./"` and deploys cleanly via GitHub Actions to GitHub Pages (HTTP `200`).
 
 ---
 
