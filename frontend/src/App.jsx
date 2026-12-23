@@ -21,12 +21,7 @@ const EMPTY_STATS = {
 };
 
 const STATUS_TABS = ["All", "To Do", "In Progress", "Done"];
-
-const BOARD_COLUMNS = [
-  { status: "To Do", dotClass: "col-dot-todo" },
-  { status: "In Progress", dotClass: "col-dot-progress" },
-  { status: "Done", dotClass: "col-dot-done" },
-];
+const BOARD_COLUMNS = ["To Do", "In Progress", "Done"];
 
 function App() {
   const [tasks, setTasks] = useState([]);
@@ -121,7 +116,7 @@ function App() {
       setErrorBanner("");
       setShowModal(false);
       await Promise.all([fetchTasks(filters), fetchStats()]);
-      showNotice("Task added");
+      showNotice("Task added.");
     } catch (error) {
       const message = getErrorMessage(error, "Could not add task.");
       setErrorBanner(message);
@@ -136,8 +131,8 @@ function App() {
       await Promise.all([fetchTasks(filters), fetchStats()]);
       showNotice(
         updates.status && Object.keys(updates).length === 1
-          ? `Moved to ${updates.status}`
-          : "Changes saved"
+          ? `Moved to ${updates.status}.`
+          : "Task updated."
       );
     } catch (error) {
       const message = getErrorMessage(error, "Could not update task.");
@@ -151,7 +146,7 @@ function App() {
       await deleteTask(id);
       setErrorBanner("");
       await Promise.all([fetchTasks(filters), fetchStats()]);
-      showNotice("Task deleted");
+      showNotice("Task deleted.");
     } catch (error) {
       setErrorBanner(getErrorMessage(error, "Could not delete task."));
     }
@@ -183,111 +178,71 @@ function App() {
   };
 
   return (
-    <div className="app-shell">
-      <header className="topbar">
-        <div className="topbar-inner">
-          <div className="brand">
-            <span className="brand-mark" aria-hidden="true">
-              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M4.5 10.2 8 13.7 15.5 6.2" />
-              </svg>
+    <div className="page">
+      <header className="site-header">
+        <div className="header-inner">
+          <div className="site-title-group">
+            <h1>TaskFlow</h1>
+            <span className="db-status">
+              {dbMode === "mongodb" && "MongoDB connected"}
+              {dbMode === "demo" && "Demo API (in-memory)"}
+              {dbMode === "browser" && "Browser preview"}
+              {dbMode === "offline" && "Server offline"}
+              {dbMode === "checking" && "Connecting..."}
             </span>
-            <div className="brand-text">
-              <h1>TaskFlow</h1>
-              <span className="db-badge">
-                {dbMode === "mongodb" && (
-                  <>
-                    <span className="dot dot-green" /> MongoDB connected
-                  </>
-                )}
-                {dbMode === "demo" && (
-                  <>
-                    <span className="dot dot-amber" /> Demo mode
-                  </>
-                )}
-                {dbMode === "browser" && (
-                  <>
-                    <span className="dot dot-teal" /> Browser preview
-                  </>
-                )}
-                {dbMode === "offline" && (
-                  <>
-                    <span className="dot dot-red" /> Server offline
-                  </>
-                )}
-                {dbMode === "checking" && (
-                  <>
-                    <span className="dot dot-muted" /> Connecting...
-                  </>
-                )}
-              </span>
-            </div>
           </div>
 
-          <div className="topbar-actions">
-            <div className="view-switch" role="tablist" aria-label="View mode">
+          <div className="header-right">
+            <nav className="view-tabs" role="tablist" aria-label="View mode">
               <button
                 type="button"
                 role="tab"
                 aria-selected={viewMode === "list"}
-                className={viewMode === "list" ? "is-active" : ""}
+                className={viewMode === "list" ? "active" : ""}
                 onClick={() => setViewMode("list")}
               >
-                <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
-                  <path d="M3 4.5h12M3 9h12M3 13.5h8" />
-                </svg>
                 List
               </button>
               <button
                 type="button"
                 role="tab"
                 aria-selected={viewMode === "board"}
-                className={viewMode === "board" ? "is-active" : ""}
+                className={viewMode === "board" ? "active" : ""}
                 onClick={() => setViewMode("board")}
               >
-                <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <rect x="2.5" y="3" width="3.5" height="12" rx="1" />
-                  <rect x="7.25" y="3" width="3.5" height="8" rx="1" />
-                  <rect x="12" y="3" width="3.5" height="10" rx="1" />
-                </svg>
                 Board
               </button>
-            </div>
+            </nav>
 
             <button
               type="button"
               className="btn btn-primary btn-sm"
               onClick={handleQuickNewTask}
             >
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" aria-hidden="true">
-                <path d="M8 3.2v9.6M3.2 8h9.6" />
-              </svg>
-              New task
+              + New Task
             </button>
           </div>
         </div>
       </header>
 
-      <main className="main-container">
+      <main className="main">
         {errorBanner && (
-          <div className="alert-error" role="alert">
+          <div className="error-banner" role="alert">
             <span>{errorBanner}</span>
             <button
               type="button"
-              className="icon-btn"
+              className="plain-close"
               onClick={() => setErrorBanner("")}
               aria-label="Dismiss error"
             >
-              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-                <path d="M5 5l10 10M15 5L5 15" />
-              </svg>
+              &times;
             </button>
           </div>
         )}
 
         <StatsBar stats={stats} loading={loadingStats} />
 
-        <div className="toolbar">
+        <div className="filters-row">
           <div className="status-tabs" role="tablist" aria-label="Filter by status">
             {STATUS_TABS.map((tab) => (
               <button
@@ -295,35 +250,27 @@ function App() {
                 type="button"
                 role="tab"
                 aria-selected={filters.status === tab}
-                className={`status-tab ${filters.status === tab ? "is-active" : ""}`}
+                className={filters.status === tab ? "tab active" : "tab"}
                 onClick={() => setFilters((prev) => ({ ...prev, status: tab }))}
               >
-                {tab}
-                <span className="tab-count tabular">{getTabCount(tab)}</span>
+                {tab} <span className="tab-num">({getTabCount(tab)})</span>
               </button>
             ))}
           </div>
 
-          <div className="toolbar-controls">
-            <div className="search-wrap">
-              <svg className="search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-                <circle cx="9" cy="9" r="5.5" />
-                <path d="m16.5 16.5-3.4-3.4" />
-              </svg>
-              <input
-                id="search-tasks"
-                type="search"
-                aria-label="Search tasks by title"
-                placeholder="Search tasks..."
-                value={filters.search}
-                onChange={(e) =>
-                  setFilters((prev) => ({ ...prev, search: e.target.value }))
-                }
-              />
-            </div>
+          <div className="filter-inputs">
+            <input
+              id="search-tasks"
+              type="search"
+              aria-label="Search tasks by title"
+              placeholder="Search title..."
+              value={filters.search}
+              onChange={(e) =>
+                setFilters((prev) => ({ ...prev, search: e.target.value }))
+              }
+            />
 
             <select
-              className="filter-select"
               aria-label="Filter by priority"
               value={filters.priority}
               onChange={(e) =>
@@ -342,36 +289,27 @@ function App() {
                 className="btn btn-secondary btn-sm"
                 onClick={handleResetFilters}
               >
-                Reset
+                Clear
               </button>
             )}
           </div>
         </div>
 
         {viewMode === "list" ? (
-          <div className="workspace-grid">
-            <aside className="workspace-sidebar">
+          <div className="content-layout">
+            <aside className="sidebar">
               <TaskForm ref={formTitleRef} onAddTask={handleAddTask} />
             </aside>
 
-            <section className="workspace-list" aria-label="Task list">
-              <div className="section-heading">
-                <h2>Tasks</h2>
-                <span className="heading-count tabular">{tasks.length}</span>
-              </div>
-
+            <section className="tasks-section" aria-label="Task list">
               {loadingTasks ? (
-                <div className="state-card" aria-busy="true">
-                  <div className="spinner" aria-hidden="true" />
-                  <p>Loading tasks...</p>
-                </div>
+                <div className="empty-box">Loading tasks...</div>
               ) : tasks.length === 0 ? (
-                <div className="state-card">
-                  <h3>{hasActiveFilters ? "No matching tasks" : "Your task list is empty"}</h3>
+                <div className="empty-box">
                   <p>
                     {hasActiveFilters
-                      ? "Try a different search term or reset your active filters."
-                      : "Add your first task using the form on the left."}
+                      ? "No tasks match your filters."
+                      : "No tasks yet. Add one using the form."}
                   </p>
                   {hasActiveFilters && (
                     <button
@@ -398,27 +336,21 @@ function App() {
             </section>
           </div>
         ) : loadingTasks ? (
-          <div className="state-card" aria-busy="true">
-            <div className="spinner" aria-hidden="true" />
-            <p>Loading board...</p>
-          </div>
+          <div className="empty-box">Loading board...</div>
         ) : (
-          <section className="board-grid" aria-label="Task board">
-            {BOARD_COLUMNS.map(({ status, dotClass }) => {
+          <section className="board-cols" aria-label="Task board">
+            {BOARD_COLUMNS.map((status) => {
               const items = tasks.filter((t) => t.status === status);
               return (
-                <div key={status} className="board-column">
-                  <div className="board-header">
-                    <div className="board-title">
-                      <span className={`col-dot ${dotClass}`} aria-hidden="true" />
-                      <h2>{status}</h2>
-                    </div>
-                    <span className="heading-count tabular">{items.length}</span>
+                <div key={status} className="board-col">
+                  <div className="board-col-head">
+                    <h2>{status}</h2>
+                    <span>{items.length}</span>
                   </div>
 
-                  <div className="board-items">
+                  <div className="board-col-body">
                     {items.length === 0 ? (
-                      <div className="board-empty">No tasks in {status}</div>
+                      <p className="col-empty">No tasks</p>
                     ) : (
                       items.map((task) => (
                         <TaskCard
@@ -437,32 +369,30 @@ function App() {
         )}
       </main>
 
-      <footer className="footer">
+      <footer className="site-footer">
         <div className="footer-inner">
-          <span>TaskFlow &middot; MERN Stack (MongoDB, Express, React, Node.js)</span>
-          {dbMode === "browser" && (
-            <span>Interactive preview &middot; saved in browser localStorage</span>
-          )}
-          {dbMode === "demo" && (
-            <span>In-memory demo mode &middot; set MONGO_URI in backend/.env</span>
-          )}
-          {dbMode === "mongodb" && <span>Live MongoDB Atlas storage</span>}
+          <span>TaskFlow (MERN Stack)</span>
+          <span>
+            {dbMode === "browser" && "Saved locally in this browser."}
+            {dbMode === "demo" && "In-memory demo mode (set MONGO_URI in backend/.env)."}
+            {dbMode === "mongodb" && "Stored in MongoDB Atlas."}
+          </span>
         </div>
       </footer>
 
       {showModal && (
         <div
-          className="modal-overlay"
+          className="modal-bg"
           role="dialog"
           aria-modal="true"
-          aria-label="Add new task"
+          aria-label="New task"
           onClick={(e) => {
             if (e.target === e.currentTarget) setShowModal(false);
           }}
         >
-          <div className="modal-dialog">
+          <div className="modal-card">
             <TaskForm
-              heading="Add new task"
+              heading="New Task"
               onAddTask={handleAddTask}
               onCancel={() => setShowModal(false)}
             />
@@ -471,10 +401,7 @@ function App() {
       )}
 
       {notice && (
-        <div className="toast" role="status" aria-live="polite">
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M3.5 8.3 6.5 11.3 12.5 4.8" />
-          </svg>
+        <div className="notice" role="status" aria-live="polite">
           {notice}
         </div>
       )}

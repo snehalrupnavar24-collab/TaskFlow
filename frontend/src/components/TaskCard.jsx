@@ -8,14 +8,7 @@ const formatDate = (isoString) => {
   return new Date(isoString).toLocaleDateString(undefined, {
     day: "numeric",
     month: "short",
-    year: "numeric",
   });
-};
-
-const getStatusClass = (status) => {
-  if (status === "Done") return "status-done";
-  if (status === "In Progress") return "status-progress";
-  return "status-todo";
 };
 
 function TaskCard({ task, onUpdateTask, onDeleteTask }) {
@@ -31,7 +24,7 @@ function TaskCard({ task, onUpdateTask, onDeleteTask }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const isDone = task.status === "Done";
-  const prioritySlug = String(task.priority || "Medium").toLowerCase();
+  const prioSlug = String(task.priority || "Medium").toLowerCase();
 
   const handleOpenEdit = () => {
     setEditData({
@@ -69,7 +62,7 @@ function TaskCard({ task, onUpdateTask, onDeleteTask }) {
     e.preventDefault();
     const trimmedTitle = editData.title.trim();
     if (!trimmedTitle) {
-      setEditError("Task title cannot be empty.");
+      setEditError("Title cannot be empty.");
       return;
     }
 
@@ -102,7 +95,7 @@ function TaskCard({ task, onUpdateTask, onDeleteTask }) {
 
   if (isEditing) {
     return (
-      <article className="task-card task-card-editing">
+      <article className="task-row editing">
         <form className="edit-form" onSubmit={handleSaveEdit} noValidate>
           <div className="field">
             <label htmlFor={`edit-title-${task._id}`}>Title</label>
@@ -114,18 +107,18 @@ function TaskCard({ task, onUpdateTask, onDeleteTask }) {
                 setEditData((prev) => ({ ...prev, title: e.target.value }));
                 if (editError) setEditError("");
               }}
-              className={editError ? "input-error" : ""}
+              className={editError ? "has-error" : ""}
               disabled={busy}
             />
             {editError && (
-              <p className="field-error" role="alert">
+              <p className="error-text" role="alert">
                 {editError}
               </p>
             )}
           </div>
 
           <div className="field">
-            <label htmlFor={`edit-desc-${task._id}`}>Notes</label>
+            <label htmlFor={`edit-desc-${task._id}`}>Description</label>
             <textarea
               id={`edit-desc-${task._id}`}
               rows="2"
@@ -137,7 +130,7 @@ function TaskCard({ task, onUpdateTask, onDeleteTask }) {
             />
           </div>
 
-          <div className="edit-grid">
+          <div className="edit-cols">
             <div className="field">
               <label htmlFor={`edit-priority-${task._id}`}>Priority</label>
               <select
@@ -175,7 +168,7 @@ function TaskCard({ task, onUpdateTask, onDeleteTask }) {
             </div>
           </div>
 
-          <div className="edit-actions">
+          <div className="edit-buttons">
             <button
               type="button"
               className="btn btn-secondary btn-sm"
@@ -185,7 +178,7 @@ function TaskCard({ task, onUpdateTask, onDeleteTask }) {
               Cancel
             </button>
             <button type="submit" className="btn btn-primary btn-sm" disabled={busy}>
-              {busy ? "Saving..." : "Save changes"}
+              {busy ? "Saving..." : "Save"}
             </button>
           </div>
         </form>
@@ -194,102 +187,86 @@ function TaskCard({ task, onUpdateTask, onDeleteTask }) {
   }
 
   return (
-    <article className={`task-card prio-border-${prioritySlug} ${isDone ? "is-done" : ""}`}>
-      <div className="task-card-inner">
-        <button
-          type="button"
-          className={`check-toggle ${isDone ? "is-checked" : ""}`}
-          onClick={handleToggleDone}
-          disabled={busy}
-          aria-pressed={isDone}
-          aria-label={`Mark "${task.title}" as ${isDone ? "To Do" : "Done"}`}
-          title={isDone ? "Reopen task" : "Mark as done"}
-        >
-          {isDone && (
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M3.5 8.2 6.6 11.3 12.5 4.8" />
-            </svg>
-          )}
-        </button>
+    <article className={`task-row ${isDone ? "is-done" : ""}`}>
+      <input
+        type="checkbox"
+        className="task-checkbox"
+        checked={isDone}
+        onChange={handleToggleDone}
+        disabled={busy}
+        aria-label={`Mark "${task.title}" as ${isDone ? "To Do" : "Done"}`}
+      />
 
-        <div className="task-body">
-          <div className="task-head">
-            <h3 className={`task-title ${isDone ? "title-done" : ""}`}>
-              {task.title}
-            </h3>
-            {task.createdAt && (
-              <time className="task-date tabular" dateTime={task.createdAt}>
-                {formatDate(task.createdAt)}
-              </time>
-            )}
+      <div className="task-main">
+        <div className="task-title-line">
+          <h3 className={`task-title ${isDone ? "struck" : ""}`}>{task.title}</h3>
+          {task.createdAt && (
+            <time className="task-date" dateTime={task.createdAt}>
+              {formatDate(task.createdAt)}
+            </time>
+          )}
+        </div>
+
+        {task.description && <p className="task-desc">{task.description}</p>}
+
+        <div className="task-controls">
+          <div className="task-meta">
+            <span className={`prio-label prio-${prioSlug}`}>{task.priority}</span>
+
+            <select
+              className="status-dropdown"
+              aria-label={`Change status for ${task.title}`}
+              value={task.status}
+              onChange={handleStatusChange}
+              disabled={busy}
+            >
+              {STATUS_OPTIONS.map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
+            </select>
           </div>
 
-          {task.description && (
-            <p className="task-description">{task.description}</p>
-          )}
+          <div className="task-links">
+            <button
+              type="button"
+              className="row-link"
+              onClick={handleOpenEdit}
+              disabled={busy}
+            >
+              Edit
+            </button>
 
-          <div className="task-footer">
-            <div className="task-badges">
-              <span className={`badge badge-prio-${prioritySlug}`}>
-                <span className="badge-dot" aria-hidden="true" />
-                {task.priority}
-              </span>
-
-              <select
-                className={`status-select ${getStatusClass(task.status)}`}
-                aria-label={`Change status for ${task.title}`}
-                value={task.status}
-                onChange={handleStatusChange}
-                disabled={busy}
-              >
-                {STATUS_OPTIONS.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="task-actions">
-              <button
-                type="button"
-                className="action-btn"
-                onClick={handleOpenEdit}
-                disabled={busy}
-              >
-                Edit
-              </button>
-
-              {confirmDelete ? (
-                <div className="confirm-group">
-                  <button
-                    type="button"
-                    className="action-btn action-danger-confirm"
-                    onClick={handleDelete}
-                    disabled={busy}
-                  >
-                    {busy ? "Deleting..." : "Confirm"}
-                  </button>
-                  <button
-                    type="button"
-                    className="action-btn"
-                    onClick={() => setConfirmDelete(false)}
-                    disabled={busy}
-                  >
-                    Cancel
-                  </button>
-                </div>
-              ) : (
+            {confirmDelete ? (
+              <span className="confirm-inline">
                 <button
                   type="button"
-                  className="action-btn action-danger"
-                  onClick={() => setConfirmDelete(true)}
+                  className="row-link link-del-confirm"
+                  onClick={handleDelete}
                   disabled={busy}
                 >
-                  Delete
+                  {busy ? "Deleting..." : "Confirm"}
                 </button>
-              )}
-            </div>
+                <button
+                  type="button"
+                  className="row-link"
+                  onClick={() => setConfirmDelete(false)}
+                  disabled={busy}
+                >
+                  Cancel
+                </button>
+              </span>
+            ) : (
+              <button
+                type="button"
+                className="row-link link-del"
+                onClick={() => setConfirmDelete(true)}
+                disabled={busy}
+              >
+                Delete
+              </button>
+            )}
           </div>
         </div>
       </div>
