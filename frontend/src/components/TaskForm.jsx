@@ -6,8 +6,10 @@ const INITIAL_FORM = {
   priority: "Medium",
 };
 
+const PRIORITIES = ["Low", "Medium", "High"];
+
 const TaskForm = forwardRef(function TaskForm(
-  { onAddTask, heading = "Add a task", onCancel },
+  { onAddTask, heading = "Add new task", onCancel },
   titleInputRef
 ) {
   const [formData, setFormData] = useState(INITIAL_FORM);
@@ -27,7 +29,7 @@ const TaskForm = forwardRef(function TaskForm(
 
     const trimmedTitle = formData.title.trim();
     if (!trimmedTitle) {
-      setError("Please enter a title.");
+      setError("Please enter a task title.");
       return;
     }
 
@@ -49,30 +51,37 @@ const TaskForm = forwardRef(function TaskForm(
   };
 
   return (
-    <section className="form-box" aria-labelledby="task-form-heading">
-      <div className="form-box-head">
-        <h2 id="task-form-heading">{heading}</h2>
+    <section className="panel form-panel" aria-labelledby="task-form-heading">
+      <div className="form-header">
+        <div>
+          <h2 id="task-form-heading">{heading}</h2>
+          <p className="form-subtitle">Capture what needs to get done next.</p>
+        </div>
         {onCancel && (
           <button
             type="button"
-            className="close-x"
+            className="icon-btn"
             onClick={onCancel}
-            aria-label="Close"
+            aria-label="Close form"
           >
-            &times;
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+              <path d="M5 5l10 10M15 5L5 15" />
+            </svg>
           </button>
         )}
       </div>
 
       <form className="task-form" onSubmit={handleSubmit} noValidate>
         <div className="field">
-          <label htmlFor="task-title">Title *</label>
+          <label htmlFor="task-title">
+            Title <span className="required">*</span>
+          </label>
           <input
             ref={titleInputRef}
             id="task-title"
             name="title"
             type="text"
-            placeholder="e.g. Finish API testing"
+            placeholder="e.g. Verify PUT validation edge cases"
             value={formData.title}
             onChange={handleChange}
             className={error ? "input-error" : ""}
@@ -89,12 +98,14 @@ const TaskForm = forwardRef(function TaskForm(
         </div>
 
         <div className="field">
-          <label htmlFor="task-description">Notes (optional)</label>
+          <label htmlFor="task-description">
+            Notes <span className="optional">(optional)</span>
+          </label>
           <textarea
             id="task-description"
             name="description"
             rows="3"
-            placeholder="Short details or deadline"
+            placeholder="Add brief context, links, or next steps..."
             value={formData.description}
             onChange={handleChange}
             disabled={submitting}
@@ -102,25 +113,35 @@ const TaskForm = forwardRef(function TaskForm(
         </div>
 
         <div className="field">
-          <label htmlFor="task-priority">Priority</label>
-          <select
-            id="task-priority"
-            name="priority"
-            value={formData.priority}
-            onChange={handleChange}
-            disabled={submitting}
-          >
-            <option value="Low">Low</option>
-            <option value="Medium">Medium</option>
-            <option value="High">High</option>
-          </select>
+          <span className="field-label">Priority</span>
+          <div className="priority-group" role="radiogroup" aria-label="Task priority">
+            {PRIORITIES.map((level) => {
+              const selected = formData.priority === level;
+              return (
+                <button
+                  key={level}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  className={`priority-option prio-opt-${level.toLowerCase()} ${
+                    selected ? "is-selected" : ""
+                  }`}
+                  onClick={() => setFormData((prev) => ({ ...prev, priority: level }))}
+                  disabled={submitting}
+                >
+                  <span className="prio-option-dot" aria-hidden="true" />
+                  {level}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="form-buttons">
+        <div className="form-actions">
           {onCancel && (
             <button
               type="button"
-              className="btn btn-default"
+              className="btn btn-secondary"
               onClick={onCancel}
               disabled={submitting}
             >
@@ -129,10 +150,10 @@ const TaskForm = forwardRef(function TaskForm(
           )}
           <button
             type="submit"
-            className={`btn btn-blue ${onCancel ? "grow" : "full"}`}
+            className={`btn btn-primary ${onCancel ? "btn-grow" : "btn-full"}`}
             disabled={submitting}
           >
-            {submitting ? "Saving..." : "Save task"}
+            {submitting ? "Adding task..." : "Add task"}
           </button>
         </div>
       </form>
