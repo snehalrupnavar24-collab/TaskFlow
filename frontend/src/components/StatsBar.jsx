@@ -6,46 +6,58 @@ function StatsBar({ stats, loading }) {
   const highPriority = stats?.highPriority ?? 0;
   const pct = total > 0 ? Math.round((done / total) * 100) : 0;
 
+  const radius = 21;
+  const circumference = 2 * Math.PI * radius;
+  const dashOffset = circumference - (pct / 100) * circumference;
+
+  const metrics = [
+    { key: "total", label: "Total", value: total, tone: "tone-total" },
+    { key: "todo", label: "To Do", value: todo, tone: "tone-todo" },
+    { key: "inProgress", label: "In Progress", value: inProgress, tone: "tone-progress" },
+    { key: "done", label: "Completed", value: done, tone: "tone-done" },
+  ];
+
   return (
-    <section className="summary-bar" aria-label="Task summary">
-      <div className="summary-items">
-        <div className="summary-cell">
-          <span className="summary-label">Total</span>
-          <span className="summary-count">{loading ? "-" : total}</span>
-        </div>
-        <div className="summary-divider" aria-hidden="true" />
-        <div className="summary-cell">
-          <span className="summary-label">To Do</span>
-          <span className="summary-count">{loading ? "-" : todo}</span>
-        </div>
-        <div className="summary-divider" aria-hidden="true" />
-        <div className="summary-cell">
-          <span className="summary-label">In Progress</span>
-          <span className="summary-count">{loading ? "-" : inProgress}</span>
-        </div>
-        <div className="summary-divider" aria-hidden="true" />
-        <div className="summary-cell">
-          <span className="summary-label">Done</span>
-          <span className="summary-count">{loading ? "-" : done}</span>
-        </div>
+    <section className="overview-strip" aria-label="Workspace summary">
+      <div className="overview-metrics">
+        {metrics.map((m) => (
+          <div key={m.key} className={`ov-metric ${m.tone}`}>
+            <div className="ov-metric-top">
+              <span className="ov-dot" aria-hidden="true" />
+              <span className="ov-label">{m.label}</span>
+            </div>
+            <span className="ov-value">{loading ? "—" : m.value}</span>
+          </div>
+        ))}
       </div>
 
-      <div className="summary-right">
-        {highPriority > 0 && (
-          <span className="high-note">{highPriority} high priority</span>
-        )}
-        <div className="completion-wrap">
-          <span className="completion-text">{pct}% done</span>
-          <div
-            className="completion-track"
-            role="progressbar"
-            aria-valuenow={pct}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-label="Completion percentage"
-          >
-            <div className="completion-fill" style={{ width: `${pct}%` }} />
-          </div>
+      <div className="overview-progress">
+        <div className="ring-wrap" aria-hidden="true">
+          <svg className="progress-ring" viewBox="0 0 52 52">
+            <circle className="ring-bg" cx="26" cy="26" r={radius} />
+            <circle
+              className="ring-fg"
+              cx="26"
+              cy="26"
+              r={radius}
+              strokeDasharray={circumference}
+              strokeDashoffset={dashOffset}
+            />
+          </svg>
+          <span className="ring-pct">{pct}%</span>
+        </div>
+
+        <div className="ring-meta">
+          <span className="ring-title">Sprint Progress</span>
+          <span className="ring-sub">
+            {done} of {total} completed
+            {highPriority > 0 && (
+              <>
+                {" "}
+                &middot; <strong className="high-text">{highPriority} urgent</strong>
+              </>
+            )}
+          </span>
         </div>
       </div>
     </section>

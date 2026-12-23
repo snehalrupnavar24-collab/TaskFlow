@@ -6,8 +6,10 @@ const INITIAL_FORM = {
   priority: "Medium",
 };
 
+const PRIORITIES = ["Low", "Medium", "High"];
+
 const TaskForm = forwardRef(function TaskForm(
-  { onAddTask, heading = "New Task", onCancel },
+  { onAddTask, heading = "Create Task", onCancel },
   titleInputRef
 ) {
   const [formData, setFormData] = useState(INITIAL_FORM);
@@ -27,7 +29,7 @@ const TaskForm = forwardRef(function TaskForm(
 
     const trimmedTitle = formData.title.trim();
     if (!trimmedTitle) {
-      setError("Title is required.");
+      setError("Please enter a task title.");
       return;
     }
 
@@ -42,87 +44,111 @@ const TaskForm = forwardRef(function TaskForm(
       });
       setFormData(INITIAL_FORM);
     } catch (err) {
-      setError(err.message || "Could not add task.");
+      setError(err.message || "Could not create task.");
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <section className="add-panel" aria-labelledby="task-form-heading">
-      <div className="add-panel-head">
-        <h2 id="task-form-heading">{heading}</h2>
+    <section className="composer-card" aria-labelledby="task-form-heading">
+      <div className="composer-head">
+        <div className="composer-title-wrap">
+          <span className="composer-icon" aria-hidden="true">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <path d="M9 3.5v11M3.5 9h11" />
+            </svg>
+          </span>
+          <div>
+            <h2 id="task-form-heading">{heading}</h2>
+            <p className="composer-sub">Add a task straight to your queue</p>
+          </div>
+        </div>
         {onCancel && (
           <button
             type="button"
-            className="plain-close"
+            className="icon-close"
             onClick={onCancel}
-            aria-label="Close"
+            aria-label="Close modal"
           >
-            &times;
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
+              <path d="M5 5l10 10M15 5L5 15" />
+            </svg>
           </button>
         )}
       </div>
 
-      <form className="task-form" onSubmit={handleSubmit} noValidate>
-        <div className="field">
+      <form className="composer-form" onSubmit={handleSubmit} noValidate>
+        <div className="form-group">
           <label htmlFor="task-title">
-            Title <span className="req">*</span>
+            Task title <span className="req">*</span>
           </label>
           <input
             ref={titleInputRef}
             id="task-title"
             name="title"
             type="text"
-            placeholder="Write task title"
+            placeholder="e.g. Deploy backend to Render"
             value={formData.title}
             onChange={handleChange}
-            className={error ? "has-error" : ""}
+            className={error ? "input-invalid" : ""}
             aria-invalid={Boolean(error)}
             aria-describedby={error ? "title-error" : undefined}
             maxLength={120}
             disabled={submitting}
           />
           {error && (
-            <p id="title-error" className="error-text" role="alert">
+            <p id="title-error" className="field-err" role="alert">
               {error}
             </p>
           )}
         </div>
 
-        <div className="field">
-          <label htmlFor="task-description">Description</label>
+        <div className="form-group">
+          <label htmlFor="task-description">
+            Description <span className="opt">optional</span>
+          </label>
           <textarea
             id="task-description"
             name="description"
             rows="3"
-            placeholder="Optional notes"
+            placeholder="Context, acceptance notes, or links..."
             value={formData.description}
             onChange={handleChange}
             disabled={submitting}
           />
         </div>
 
-        <div className="field">
-          <label htmlFor="task-priority">Priority</label>
-          <select
-            id="task-priority"
-            name="priority"
-            value={formData.priority}
-            onChange={handleChange}
-            disabled={submitting}
-          >
-            <option value="Low">Low</option>
-            <option value="Medium">Medium</option>
-            <option value="High">High</option>
-          </select>
+        <div className="form-group">
+          <span className="group-label">Priority</span>
+          <div className="prio-segmented" role="radiogroup" aria-label="Task priority">
+            {PRIORITIES.map((level) => {
+              const active = formData.priority === level;
+              return (
+                <button
+                  key={level}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  className={`prio-seg prio-seg-${level.toLowerCase()} ${
+                    active ? "active" : ""
+                  }`}
+                  onClick={() => setFormData((prev) => ({ ...prev, priority: level }))}
+                  disabled={submitting}
+                >
+                  <span className="prio-seg-dot" aria-hidden="true" />
+                  {level}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="form-buttons">
+        <div className="composer-actions">
           {onCancel && (
             <button
               type="button"
-              className="btn btn-secondary"
+              className="btn btn-ghost"
               onClick={onCancel}
               disabled={submitting}
             >
@@ -131,10 +157,10 @@ const TaskForm = forwardRef(function TaskForm(
           )}
           <button
             type="submit"
-            className={`btn btn-primary ${onCancel ? "btn-grow" : "btn-full"}`}
+            className={`btn btn-primary ${onCancel ? "btn-flex" : "btn-block"}`}
             disabled={submitting}
           >
-            {submitting ? "Saving..." : "Add Task"}
+            {submitting ? "Creating..." : "Create Task"}
           </button>
         </div>
       </form>
