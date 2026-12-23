@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
-const LOCAL_STORAGE_KEY = "taskflow_demo_tasks_v1";
+const LOCAL_STORAGE_KEY = "taskflow_tasks_v2";
 
 // Detect when the frontend is hosted statically (e.g., GitHub Pages) without a backend URL
 const isStaticDemoHost = () => {
@@ -23,8 +23,8 @@ const getSeedTasks = () => {
   return [
     {
       _id: "660000000000000000000001",
-      title: "Design TaskFlow REST API endpoints",
-      description: "Implement CRUD routes, stats endpoint, query filters, and clear HTTP status codes.",
+      title: "Finalize Q1 launch checklist",
+      description: "Double-check all key deliverables, owners, and sign-off items before kickoff.",
       status: "Done",
       priority: "High",
       createdAt: new Date(now - 3 * 86400000).toISOString(),
@@ -32,8 +32,8 @@ const getSeedTasks = () => {
     },
     {
       _id: "660000000000000000000002",
-      title: "Connect MongoDB Atlas cluster",
-      description: "Set MONGO_URI in backend/.env when running locally to store tasks persistently in MongoDB.",
+      title: "Prepare client progress summary",
+      description: "Gather completed milestones, open questions, and next week's priorities into one update.",
       status: "To Do",
       priority: "High",
       createdAt: new Date(now - 2 * 86400000).toISOString(),
@@ -41,8 +41,8 @@ const getSeedTasks = () => {
     },
     {
       _id: "660000000000000000000003",
-      title: "Polish List & Board task views",
-      description: "Review responsive layout across desktop and mobile, badge contrast, and inline form validation.",
+      title: "Review feedback from Monday walkthrough",
+      description: "Sort suggestions by urgency and move the quick wins into this week's plan.",
       status: "In Progress",
       priority: "Medium",
       createdAt: new Date(now - 86400000).toISOString(),
@@ -50,8 +50,8 @@ const getSeedTasks = () => {
     },
     {
       _id: "660000000000000000000004",
-      title: "Document testing & Code0 notes in README",
-      description: "Add verified API tests, real screenshots, and Code0 VS Code Extension task summaries.",
+      title: "Schedule Friday team retro",
+      description: "Send calendar invite and share a short list of discussion topics beforehand.",
       status: "To Do",
       priority: "Low",
       createdAt: new Date(now - 18000000).toISOString(),

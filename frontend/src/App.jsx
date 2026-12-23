@@ -228,10 +228,10 @@ function App() {
                 }`}
                 aria-hidden="true"
               />
-              {dbMode === "mongodb" && "MongoDB connected"}
+              {dbMode === "mongodb" && "All changes synced"}
               {dbMode === "demo" && "Demo mode"}
-              {dbMode === "browser" && "Browser preview"}
-              {dbMode === "offline" && "API offline"}
+              {dbMode === "browser" && "Saved in browser"}
+              {dbMode === "offline" && "Offline"}
               {dbMode === "checking" && "Connecting..."}
             </span>
 
@@ -447,9 +447,9 @@ function App() {
             </span>
           </div>
           <span className="footer-mode">
-            {dbMode === "browser" && "Preview saved locally in this browser"}
-            {dbMode === "demo" && "Demo API (in-memory) · set MONGO_URI in backend/.env"}
-            {dbMode === "mongodb" && "Connected to MongoDB Atlas"}
+            {dbMode === "browser" && "Changes are saved locally in this browser"}
+            {dbMode === "demo" && "Running in demo mode"}
+            {dbMode === "mongodb" && "Synced and ready"}
           </span>
         </div>
       </footer>
